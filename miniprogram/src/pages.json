@@ -1,0 +1,94 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "CampusLink",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/supply/detail",
+      "style": {
+        "navigationBarTitleText": "商品详情",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/supply/publish",
+      "style": {
+        "navigationBarTitleText": "发布商品",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/demand/list",
+      "style": {
+        "navigationBarTitleText": "求购广场",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/demand/detail",
+      "style": {
+        "navigationBarTitleText": "求购详情",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/demand/publish",
+      "style": {
+        "navigationBarTitleText": "发布求购",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/order/list",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#E11D48",
+        "navigationBarTextStyle": "white"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#8E6B8E",
+    "selectedColor": "#E11D48",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "🏠 首页"
+      },
+      {
+        "pagePath": "pages/demand/list",
+        "text": "🔍 求购"
+      },
+      {
+        "pagePath": "pages/order/list",
+        "text": "📋 订单"
+      }
+    ]
+  },
+  "globalStyle": {
+    "backgroundColor": "#FFF1F2",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "CampusLink",
+    "navigationBarBackgroundColor": "#E11D48"
+  }
+}

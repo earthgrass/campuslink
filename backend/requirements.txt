@@ -1,0 +1,12 @@
+alembic==1.16.1
+celery==5.5.3
+fastapi==0.115.12
+httpx==0.28.1
+psycopg[binary]==3.2.9
+pydantic-settings==2.9.1
+PyJWT==2.10.1
+python-json-logger==3.3.0
+redis==5.2.1
+sqlalchemy==2.0.41
+uvicorn[standard]==0.34.3
+

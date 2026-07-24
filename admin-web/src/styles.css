@@ -1,0 +1,31 @@
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  background: #f4f7fb;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+.app-shell { min-height: 100vh; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background: #164e63;
+  padding: 0 32px;
+}
+.topbar strong { font-size: 20px; margin-right: 12px; }
+.topbar span { color: #bae6fd; font-size: 13px; }
+.topbar nav { display: flex; gap: 20px; }
+.topbar nav a.router-link-active { color: #67e8f9; }
+.page { width: min(100%, 1000px); margin: 24px auto; }
+.page-heading { margin-bottom: 20px; }
+.page-heading h1 { margin: 0 0 8px; font-size: 25px; }
+.page-heading p { margin: 0; color: #64748b; }
+.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.status-value { font-size: 28px; font-weight: 700; margin: 12px 0 4px; }
+.muted { color: #64748b; }
+.login-card { max-width: 520px; }
+
