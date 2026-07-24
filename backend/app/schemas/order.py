@@ -3,7 +3,26 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.user import UserSummary
+
+
+class OrderSubjectSummary(BaseModel):
+    id: UUID
+    title: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrderStatusHistoryRead(BaseModel):
+    from_status: str | None
+    to_status: str
+    changed_by: UUID
+    note: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OrderRead(BaseModel):
@@ -15,6 +34,10 @@ class OrderRead(BaseModel):
     response_id: UUID | None
     requester_id: UUID
     provider_id: UUID
+    requester: UserSummary
+    provider: UserSummary
+    supply: OrderSubjectSummary | None
+    demand: OrderSubjectSummary | None
     amount: float
     status: str
     buyer_note: str | None
@@ -24,6 +47,8 @@ class OrderRead(BaseModel):
     cancelled_at: datetime | None
     cancel_reason: str | None
     created_at: datetime
+    status_history: list[OrderStatusHistoryRead] = Field(default_factory=list)
+    available_actions: list[str] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 

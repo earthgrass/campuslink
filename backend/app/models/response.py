@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, Text, Uuid
+from sqlalchemy import DateTime, Enum, ForeignKey, Index, Numeric, String, Text, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -19,6 +19,16 @@ if TYPE_CHECKING:
 
 class Response(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "responses"
+    __table_args__ = (
+        Index(
+            "uq_responses_active_demand_responder",
+            "demand_id",
+            "responder_id",
+            unique=True,
+            postgresql_where=text("status IN ('PENDING', 'SELECTED')"),
+            sqlite_where=text("status IN ('PENDING', 'SELECTED')"),
+        ),
+    )
 
     demand_id: Mapped[UUID] = mapped_column(
         ForeignKey("demands.id", ondelete="CASCADE"), index=True

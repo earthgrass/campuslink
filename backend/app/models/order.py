@@ -4,7 +4,18 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, Text, Uuid
+from sqlalchemy import (
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -20,10 +31,43 @@ if TYPE_CHECKING:
 
 class Order(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "orders"
+    __table_args__ = (
+        UniqueConstraint(
+            "requester_id",
+            "idempotency_key",
+            name="uq_orders_requester_idempotency_key",
+        ),
+        Index(
+            "uq_orders_active_supply",
+            "supply_id",
+            unique=True,
+            postgresql_where=text(
+                "supply_id IS NOT NULL AND status IN ('PENDING_CONFIRMATION', 'CONFIRMED')"
+            ),
+            sqlite_where=text(
+                "supply_id IS NOT NULL AND status IN ('PENDING_CONFIRMATION', 'CONFIRMED')"
+            ),
+        ),
+        Index(
+            "uq_orders_demand",
+            "demand_id",
+            unique=True,
+            postgresql_where=text("demand_id IS NOT NULL"),
+            sqlite_where=text("demand_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_orders_response",
+            "response_id",
+            unique=True,
+            postgresql_where=text("response_id IS NOT NULL"),
+            sqlite_where=text("response_id IS NOT NULL"),
+        ),
+    )
 
     order_number: Mapped[str] = mapped_column(
         String(32), unique=True, index=True, default=lambda: f"CL{uuid4().hex[:12].upper()}"
     )
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
     order_type: Mapped[OrderType] = mapped_column(
         Enum(OrderType, native_enum=False, length=32)
     )
@@ -77,3 +121,50 @@ class Order(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     school: Mapped[School | None] = relationship("School")
     campus: Mapped[Campus | None] = relationship("Campus")
+    status_history: Mapped[list[OrderStatusHistory]] = relationship(
+        "OrderStatusHistory",
+        back_populates="order",
+        cascade="all, delete-orphan",
+        order_by="OrderStatusHistory.created_at",
+    )
+    notices: Mapped[list[TransactionNotice]] = relationship(
+        "TransactionNotice", back_populates="order", cascade="all, delete-orphan"
+    )
+
+
+class OrderStatusHistory(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "order_status_history"
+
+    order_id: Mapped[UUID] = mapped_column(
+        ForeignKey("orders.id", ondelete="CASCADE"), index=True
+    )
+    from_status: Mapped[str | None] = mapped_column(String(32))
+    to_status: Mapped[str] = mapped_column(String(32))
+    changed_by: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    note: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=__import__("sqlalchemy").func.now()
+    )
+
+    order: Mapped[Order] = relationship("Order", back_populates="status_history")
+
+
+class TransactionNotice(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "transaction_notices"
+
+    order_id: Mapped[UUID] = mapped_column(
+        ForeignKey("orders.id", ondelete="CASCADE"), index=True
+    )
+    recipient_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    event: Mapped[str] = mapped_column(String(64))
+    message: Mapped[str] = mapped_column(String(500))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=__import__("sqlalchemy").func.now()
+    )
+
+    order: Mapped[Order] = relationship("Order", back_populates="notices")

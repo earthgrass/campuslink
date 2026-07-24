@@ -3,7 +3,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.enums import SupplyStatus
 from app.models.supply import Supply
@@ -14,13 +14,36 @@ class SupplyRepository:
         self.db = db
 
     def get_by_id(self, supply_id: UUID) -> Supply | None:
-        return self.db.get(Supply, supply_id)
+        return self.db.scalar(
+            select(Supply)
+            .where(Supply.id == supply_id)
+            .options(
+                joinedload(Supply.supplier),
+                joinedload(Supply.category),
+                joinedload(Supply.campus),
+                selectinload(Supply.images),
+            )
+        )
+
+    def get_by_id_for_update(self, supply_id: UUID) -> Supply | None:
+        return self.db.scalar(
+            select(Supply).where(Supply.id == supply_id).with_for_update()
+        )
 
     def list_published(
         self, *, category_id: UUID | None = None, campus_id: UUID | None = None,
         offset: int = 0, limit: int = 20,
     ) -> tuple[list[Supply], int]:
-        base = select(Supply).where(Supply.status == SupplyStatus.PUBLISHED)
+        base = (
+            select(Supply)
+            .where(Supply.status == SupplyStatus.PUBLISHED)
+            .options(
+                joinedload(Supply.supplier),
+                joinedload(Supply.category),
+                joinedload(Supply.campus),
+                selectinload(Supply.images),
+            )
+        )
         count_base = select(func.count()).select_from(Supply).where(
             Supply.status == SupplyStatus.PUBLISHED
         )
@@ -41,7 +64,16 @@ class SupplyRepository:
     def list_by_supplier(
         self, supplier_id: UUID, *, offset: int = 0, limit: int = 20,
     ) -> tuple[list[Supply], int]:
-        base = select(Supply).where(Supply.supplier_id == supplier_id)
+        base = (
+            select(Supply)
+            .where(Supply.supplier_id == supplier_id)
+            .options(
+                joinedload(Supply.supplier),
+                joinedload(Supply.category),
+                joinedload(Supply.campus),
+                selectinload(Supply.images),
+            )
+        )
         count_base = (
             select(func.count()).select_from(Supply).where(Supply.supplier_id == supplier_id)
         )

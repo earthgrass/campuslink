@@ -3,7 +3,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.demand import Demand
 from app.models.enums import DemandStatus
@@ -14,13 +14,36 @@ class DemandRepository:
         self.db = db
 
     def get_by_id(self, demand_id: UUID) -> Demand | None:
-        return self.db.get(Demand, demand_id)
+        return self.db.scalar(
+            select(Demand)
+            .where(Demand.id == demand_id)
+            .options(
+                joinedload(Demand.requester),
+                joinedload(Demand.category),
+                joinedload(Demand.campus),
+                selectinload(Demand.responses),
+            )
+        )
+
+    def get_by_id_for_update(self, demand_id: UUID) -> Demand | None:
+        return self.db.scalar(
+            select(Demand).where(Demand.id == demand_id).with_for_update()
+        )
 
     def list_open(
         self, *, category_id: UUID | None = None, campus_id: UUID | None = None,
         offset: int = 0, limit: int = 20,
     ) -> tuple[list[Demand], int]:
-        base = select(Demand).where(Demand.status.in_([DemandStatus.OPEN, DemandStatus.RESPONDED]))
+        base = (
+            select(Demand)
+            .where(Demand.status.in_([DemandStatus.OPEN, DemandStatus.RESPONDED]))
+            .options(
+                joinedload(Demand.requester),
+                joinedload(Demand.category),
+                joinedload(Demand.campus),
+                selectinload(Demand.responses),
+            )
+        )
         count_base = (
             select(func.count())
             .select_from(Demand)
@@ -43,7 +66,16 @@ class DemandRepository:
     def list_by_requester(
         self, requester_id: UUID, *, offset: int = 0, limit: int = 20,
     ) -> tuple[list[Demand], int]:
-        base = select(Demand).where(Demand.requester_id == requester_id)
+        base = (
+            select(Demand)
+            .where(Demand.requester_id == requester_id)
+            .options(
+                joinedload(Demand.requester),
+                joinedload(Demand.category),
+                joinedload(Demand.campus),
+                selectinload(Demand.responses),
+            )
+        )
         count_base = (
             select(func.count()).select_from(Demand).where(Demand.requester_id == requester_id)
         )

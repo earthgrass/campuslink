@@ -34,6 +34,9 @@ class Demand(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
+    isbn: Mapped[str | None] = mapped_column(String(32))
+    book_info: Mapped[str | None] = mapped_column(String(500))
+    minimum_condition: Mapped[str | None] = mapped_column(String(32))
     budget_min: Mapped[float | None] = mapped_column(Numeric(10, 2))
     budget_max: Mapped[float | None] = mapped_column(Numeric(10, 2))
     transaction_mode: Mapped[TransactionMode] = mapped_column(
